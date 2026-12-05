@@ -29,6 +29,7 @@ declare -A GOARCH_TO_RUST_TARGET=(
 	["ppc64le"]=powerpc64le-unknown-linux-gnu
 	["s390x"]=s390x-unknown-linux-gnu
 	["riscv64"]=riscv64gc-unknown-linux-gnu
+	["loong64"]=loongarch64-unknown-linux-gnu
 )
 
 declare -A RUST_TARGET_TO_CC=(
@@ -40,6 +41,7 @@ declare -A RUST_TARGET_TO_CC=(
 	["powerpc64le-unknown-linux-gnu"]="powerpc64le-${PLATFORM}-gcc"
 	["s390x-unknown-linux-gnu"]="s390x-${PLATFORM}-gcc"
 	["riscv64gc-unknown-linux-gnu"]="riscv64-${PLATFORM}-gcc"
+	["loongarch64-unknown-linux-gnu"]="loongarch64-${PLATFORM}-gcc"
 )
 
 # sha256 checksums for libpathrs release tarballs.

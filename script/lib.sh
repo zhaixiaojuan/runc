@@ -77,6 +77,9 @@ function set_cross_vars() {
 	s390x)
 		HOST=s390x-${PLATFORM}
 		;;
+	loong64)
+		HOST=loongarch64-${PLATFORM}
+		;;
 	*)
 		echo "set_cross_vars: unsupported architecture: $1" >&2
 		exit 1
