@@ -10,6 +10,7 @@ MANDIR := $(PREFIX)/share/man
 GIT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
 GIT_BRANCH_CLEAN := $(shell echo $(GIT_BRANCH) | sed -e "s/[^[:alnum:]]/-/g")
 RUNC_IMAGE := runc_dev$(if $(GIT_BRANCH_CLEAN),:$(GIT_BRANCH_CLEAN))
+RUNC_IMAGE_LOONG64 := $(RUNC_IMAGE)-loong64
 PROJECT := github.com/opencontainers/runc
 BUILDTAGS := seccomp libpathrs
 # Tags prefixed with - in RUNC_BUILDTAGS are removed from BUILDTAGS; others are added.
@@ -112,7 +113,8 @@ static-bin:
 
 .PHONY: releaseall
 releaseall: RELEASE_ARGS := "-a 386 -a amd64 -a arm64 -a armel -a armhf -a ppc64le -a riscv64 -a s390x"
-releaseall: release
+releaseall: RELEASE_LOONG64 := "-a loong64 -r release/$(shell cat VERSION)-loong64"
+releaseall: release release-loong64
 
 .PHONY: release
 release: runcimage
@@ -121,6 +123,14 @@ release: runcimage
 		-e RELEASE_ARGS=$(RELEASE_ARGS) \
 		$(RUNC_IMAGE) make localrelease
 	script/release_sign.sh -S $(GPG_KEYID)
+
+.PHONY: release-loong64
+release-loong64: runcimage-loong64
+	$(CONTAINER_ENGINE) run $(CONTAINER_ENGINE_RUN_FLAGS) \
+		--rm -v $(CURDIR):/go/src/$(PROJECT) \
+		-e RELEASE_ARGS=$(RELEASE_LOONG64) \
+		$(RUNC_IMAGE_LOONG64) make localrelease
+	script/release_sign.sh -S $(GPG_KEYID) -r release/$(shell cat VERSION)-loong64
 
 .PHONY: localrelease
 localrelease: verify-changelog
@@ -133,6 +143,7 @@ dbuild: runcimage
 		-v $(CURDIR):/go/src/$(PROJECT) \
 		$(RUNC_IMAGE) make clean runc test-binaries
 
+
 .PHONY: lint
 lint:
 	golangci-lint run ./...
@@ -144,6 +155,10 @@ man:
 .PHONY: runcimage
 runcimage:
 	$(CONTAINER_ENGINE) build $(CONTAINER_ENGINE_BUILD_FLAGS) -t $(RUNC_IMAGE) .
+
+.PHONY: runcimage-loong64
+runcimage-loong64:
+	$(CONTAINER_ENGINE) build $(CONTAINER_ENGINE_BUILD_FLAGS) -f Dockerfile-loong64 -t $(RUNC_IMAGE_LOONG64) .
 
 .PHONY: test
 test: unittest integration rootlessintegration
